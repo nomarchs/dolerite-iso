@@ -1,10 +1,10 @@
 #!/bin/bash
 #
 # Desktop smoke: after a real first-boot provisioning, prove the graphical
-# session comes up and Nomarchy's primary keybindings actually drive it --
+# session comes up and Dolerite's primary keybindings actually drive it --
 # launcher surfaces, terminals, tiling, floating, and workspaces -- checked
 # through Hyprland's own IPC (hyprctl/jq) rather than screenshots. Ported from
-# bin/nomarchy-iso-test's shortcut_smoke_phase into the base-image framework so
+# bin/dolerite-iso-test's shortcut_smoke_phase into the base-image framework so
 # it runs per-PR alongside the install matrix.
 #
 # Runs on the default variant only: desktop behaviour does not vary by disk
@@ -38,8 +38,8 @@ ssh_session() {
     export LANG=\${LANG:-C.UTF-8}; \
     export HYPRLAND_INSTANCE_SIGNATURE=\$(ls -t \$XDG_RUNTIME_DIR/hypr | head -1); \
     export WAYLAND_DISPLAY=\$(find \$XDG_RUNTIME_DIR -maxdepth 1 -name 'wayland-*' ! -name '*.lock' -printf '%f\\n' | head -1); \
-    export NOMARCHY_PATH=/usr/share/nomarchy; \
-    export PATH=\$NOMARCHY_PATH/bin:\$PATH; \
+    export DOLERITE_PATH=/usr/share/dolerite; \
+    export PATH=\$DOLERITE_PATH/bin:\$PATH; \
     $command" </dev/null
 }
 
@@ -77,11 +77,11 @@ guest_layer_absent() {
 # the keyboard for the checks after it. The dock's app picker has no hide
 # command; its apps command toggles it.
 close_shortcut_surfaces() {
-  ssh_session 'for plugin in nomarchy.menu nomarchy.emojis nomarchy.clipboard nomarchy.audio; do
-    nomarchy-shell shell hide "$plugin" >/dev/null 2>&1 || true
+  ssh_session 'for plugin in dolerite.menu dolerite.emojis dolerite.clipboard dolerite.audio; do
+    dolerite-shell shell hide "$plugin" >/dev/null 2>&1 || true
   done
-  if hyprctl -j layers | jq -e '\''[.. | objects | select(.namespace? == "nomarchy-dock-apps")] | length > 0'\'' >/dev/null; then
-    nomarchy-shell nomarchy.dock apps >/dev/null 2>&1 || true
+  if hyprctl -j layers | jq -e '\''[.. | objects | select(.namespace? == "dolerite-dock-apps")] | length > 0'\'' >/dev/null; then
+    dolerite-shell dolerite.dock apps >/dev/null 2>&1 || true
   fi' >/dev/null 2>&1 || true
 }
 
@@ -185,10 +185,10 @@ verify_desktop_shortcuts() {
 }
 
 verify_universal_clipboard_shortcuts() {
-  local copy_token="NomarchyUniversalCopy$(date +%s)"
-  local paste_token="NomarchyUniversalPaste$(date +%s)"
-  local terminal_token="NomarchyTerminalPaste$(date +%s)"
-  local terminal_result="/tmp/nomarchy-universal-terminal-paste"
+  local copy_token="DoleriteUniversalCopy$(date +%s)"
+  local paste_token="DoleriteUniversalPaste$(date +%s)"
+  local terminal_token="DoleriteTerminalPaste$(date +%s)"
+  local terminal_result="/tmp/dolerite-universal-terminal-paste"
 
   cleanup_shortcut_state
   ssh_session "setsid -f chromium --new-window about:blank >/dev/null 2>&1"
@@ -259,17 +259,17 @@ verify_universal_clipboard_shortcuts() {
 shortcut_smoke_phase() {
   log "Exercising primary desktop shortcuts through the VM keyboard"
 
-  local name chord namespace apps_namespace=nomarchy-menu
+  local name chord namespace apps_namespace=dolerite-menu
   # Super+Alt+Space opens the dock's app picker since omacom/omarchy#15263
-  # and the menu before it. Expect whichever the installed Nomarchy binds.
-  if ssh_session "grep -q 'nomarchy.dock apps' /usr/share/nomarchy/default/hypr/bindings/utilities.lua"; then
-    apps_namespace=nomarchy-dock-apps
+  # and the menu before it. Expect whichever the installed Dolerite binds.
+  if ssh_session "grep -q 'dolerite.dock apps' /usr/share/dolerite/default/hypr/bindings/utilities.lua"; then
+    apps_namespace=dolerite-dock-apps
   fi
-  local shortcuts="menu|meta_l-spc|nomarchy-menu
+  local shortcuts="menu|meta_l-spc|dolerite-menu
 apps|meta_l-alt-spc|$apps_namespace
-emojis|meta_l-ctrl-e|nomarchy-emojis
-clipboard|meta_l-ctrl-v|nomarchy-clipboard
-audio-panel|meta_l-ctrl-a|nomarchy-keyboard-panel"
+emojis|meta_l-ctrl-e|dolerite-emojis
+clipboard|meta_l-ctrl-v|dolerite-clipboard
+audio-panel|meta_l-ctrl-a|dolerite-keyboard-panel"
 
   cleanup_shortcut_state
   while IFS='|' read -r name chord namespace; do
@@ -291,12 +291,12 @@ audio-panel|meta_l-ctrl-a|nomarchy-keyboard-panel"
 # the path rather than reproduces the crash: a window must appear and no
 # core may be recorded, each time on a fresh profile.
 browser_launch_phase() {
-  local launches=${NOMARCHY_BROWSER_LAUNCHES:-3} i out failed=0
+  local launches=${DOLERITE_BROWSER_LAUNCHES:-3} i out failed=0
 
   for ((i = 1; i <= launches; i++)); do
     out=$(ssh_session "pkill -x chromium 2>/dev/null; sleep 1; rm -rf ~/.config/chromium ~/.cache/chromium; \
       before=\$(coredumpctl list --no-legend 2>/dev/null | grep -c chromium); \
-      systemd-run --user --quiet --collect --unit=nomarchy-browser-smoke-$i-\$RANDOM uwsm-app -- /usr/bin/chromium 'https://example.com/?nomarchy-smoke=$i'; \
+      systemd-run --user --quiet --collect --unit=dolerite-browser-smoke-$i-\$RANDOM uwsm-app -- /usr/bin/chromium 'https://example.com/?dolerite-smoke=$i'; \
       sleep 9; \
       after=\$(coredumpctl list --no-legend 2>/dev/null | grep -c chromium); \
       windows=\$(hyprctl -j clients | jq '[.[] | select(.class | test(\"(?i)chrom\"))] | length'); \
@@ -314,7 +314,7 @@ browser_launch_phase() {
 ssh_ready() { ssh_guest true; }
 
 # The base was provisioned at install time (cidata created the owner), so it
-# boots straight to a graphical login -- the Nomarchy logo over a password field
+# boots straight to a graphical login -- the Dolerite logo over a password field
 # -- rendered by a Wayland greeter running as its own user, not the first-boot
 # wizard. It can take input once any Wayland compositor is up.
 login_ready() {

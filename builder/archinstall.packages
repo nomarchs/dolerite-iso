@@ -8,7 +8,7 @@ linux-firmware
 linux
 linux-headers
 limine
-nomarchy-keyring
+dolerite-keyring
 openssh
 pipewire
 snapper

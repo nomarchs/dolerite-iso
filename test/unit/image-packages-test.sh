@@ -25,10 +25,10 @@ source "$work/fn.sh"
 archinstall_packages_file=$ROOT/builder/archinstall.packages
 image_packages_file=$ROOT/builder/image.packages
 build_cache_dir=$work/cache
-mkdir -p "$build_cache_dir/airootfs/usr/share/nomarchy-iso"
-printf '%s\n' hyprland snapper >"$build_cache_dir/airootfs/usr/share/nomarchy-iso/nomarchy-base.packages"
+mkdir -p "$build_cache_dir/airootfs/usr/share/dolerite-iso"
+printf '%s\n' hyprland snapper >"$build_cache_dir/airootfs/usr/share/dolerite-iso/dolerite-base.packages"
 image_arch_packages=()
-NOMARCHY_RUNTIME_PACKAGE=nomarchy NOMARCHY_SETTINGS_PACKAGE=nomarchy-settings NOMARCHY_NVIM_PACKAGE=nomarchy-nvim
+DOLERITE_RUNTIME_PACKAGE=dolerite DOLERITE_SETTINGS_PACKAGE=dolerite-settings DOLERITE_NVIM_PACKAGE=dolerite-nvim
 
 mapfile -t image < <(image_package_list)
 has() { printf '%s\n' "${image[@]}" | grep -qxF "$1"; }
@@ -46,7 +46,7 @@ for pkg in alsa-firmware sof-firmware tailscale; do
     fail=1
   fi
 done
-for pkg in amd-ucode intel-ucode linux linux-headers base linux-firmware hyprland nomarchy; do
+for pkg in amd-ucode intel-ucode linux linux-headers base linux-firmware hyprland dolerite; do
   has "$pkg" || { echo "the image lacks $pkg, which every install gets"; fail=1; }
 done
 (( fail == 0 )) || exit 1

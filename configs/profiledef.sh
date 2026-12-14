@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
 
-iso_name="nomarchy"
-iso_label="NOMARCHY_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
-iso_publisher="Nomarchy <https://github.com/nomarchs/nomarchy>"
-iso_application="Nomarchy Installer"
+iso_name="dolerite"
+iso_label="DOLERITE_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_publisher="Dolerite <https://github.com/nomarchs/dolerite>"
+iso_application="Dolerite Installer"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="arch"
 buildmodes=('iso')
@@ -26,7 +26,7 @@ airootfs_image_tool_options=(
   '-comp' 'zstd'
   '-Xcompression-level' '19'
   '-b' '1M'
-  '-action' 'uncompressed@subpathname(var/cache/nomarchy/mirror/offline)'
+  '-action' 'uncompressed@subpathname(var/cache/dolerite/mirror/offline)'
 )
 bootstrap_tarball_compression=('zstd' '-c' '-T0' '--auto-threads=logical' '--long' '-19')
 file_permissions=(
@@ -37,14 +37,14 @@ file_permissions=(
   ["/root/configurator"]="0:0:755"
   ["/root/customize_airootfs.sh"]="0:0:755"
   ["/usr/local/bin/choose-mirror"]="0:0:755"
-  ["/usr/local/bin/nomarchy-cidata-load"]="0:0:755"
-  ["/usr/local/bin/nomarchy-wait-root-image-verify"]="0:0:755"
-  ["/usr/local/bin/nomarchy-image-write"]="0:0:755"
-  ["/usr/local/bin/nomarchy-iso-cleanup-disk"]="0:0:755"
-  ["/usr/local/bin/nomarchy-release-install-target"]="0:0:755"
-  ["/usr/local/bin/nomarchy-install-dashboard"]="0:0:755"
-  ["/usr/local/bin/nomarchy-install-diagnose-media"]="0:0:755"
-  ["/usr/local/bin/nomarchy-luks-calibrate"]="0:0:755"
-  ["/usr/local/bin/nomarchy-iso-install"]="0:0:755"
-  ["/var/cache/nomarchy/mirror/offline/"]="0:0:775"
+  ["/usr/local/bin/dolerite-cidata-load"]="0:0:755"
+  ["/usr/local/bin/dolerite-wait-root-image-verify"]="0:0:755"
+  ["/usr/local/bin/dolerite-image-write"]="0:0:755"
+  ["/usr/local/bin/dolerite-iso-cleanup-disk"]="0:0:755"
+  ["/usr/local/bin/dolerite-release-install-target"]="0:0:755"
+  ["/usr/local/bin/dolerite-install-dashboard"]="0:0:755"
+  ["/usr/local/bin/dolerite-install-diagnose-media"]="0:0:755"
+  ["/usr/local/bin/dolerite-luks-calibrate"]="0:0:755"
+  ["/usr/local/bin/dolerite-iso-install"]="0:0:755"
+  ["/var/cache/dolerite/mirror/offline/"]="0:0:775"
 )

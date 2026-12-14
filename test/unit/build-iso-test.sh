@@ -14,17 +14,17 @@ trap 'rm -rf "$fixture"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # --- entrypoint argument contract -------------------------------------------
-bash -n "$ROOT/bin/nomarchy-iso-make" "$ROOT/builder/build-iso.sh" \
+bash -n "$ROOT/bin/dolerite-iso-make" "$ROOT/builder/build-iso.sh" \
   "$ROOT/builder/node-release.sh" "$ROOT/configs/airootfs/root/.automated_script.sh"
 
-grep -Fq '/var/cache/pacman/pkg:/var/cache/pacman/pkg' "$ROOT/bin/nomarchy-iso-make" && fail "the host pacman cache is mounted into the build container"
-grep -Fq -- '-e "NOMARCHY_RUNTIME_PACKAGE=${NOMARCHY_RUNTIME_PACKAGE:-}"' "$ROOT/bin/nomarchy-iso-make" \
-  || fail "the Nomarchy package pair cannot be overridden for a --local-source build"
+grep -Fq '/var/cache/pacman/pkg:/var/cache/pacman/pkg' "$ROOT/bin/dolerite-iso-make" && fail "the host pacman cache is mounted into the build container"
+grep -Fq -- '-e "DOLERITE_RUNTIME_PACKAGE=${DOLERITE_RUNTIME_PACKAGE:-}"' "$ROOT/bin/dolerite-iso-make" \
+  || fail "the Dolerite package pair cannot be overridden for a --local-source build"
 # The entrypoint's contract, checked by running it up to its first refusal.
 make_refuses() { # expected message, then arguments
   local want=$1 out; shift
-  out=$(cd "$ROOT" && bash bin/nomarchy-iso-make "$@" 2>&1) && fail "nomarchy-iso-make $* was accepted"
-  grep -Fq -- "$want" <<<"$out" || fail "nomarchy-iso-make $*: expected '$want', got: $out"
+  out=$(cd "$ROOT" && bash bin/dolerite-iso-make "$@" 2>&1) && fail "dolerite-iso-make $* was accepted"
+  grep -Fq -- "$want" <<<"$out" || fail "dolerite-iso-make $*: expected '$want', got: $out"
 }
 make_refuses 'Unknown option: --arch' --arch x86_64
 make_refuses 'Unknown option: --kernel' --kernel linux-lts
@@ -88,28 +88,28 @@ for cfg in grub.cfg loopback.cfg; do
 done
 
 # --- shipped mirror checksums ---------------------------------------------------
-# The boot-time mirror check (nomarchy-mirror-verify.service) runs the
+# The boot-time mirror check (dolerite-mirror-verify.service) runs the
 # builder's checksum list before anything formats a disk, over every package
 # the ISO ships and its signature. The builder's own list, over a shipped
 # mirror whose signature is then damaged.
 sums_block=$(sed -n '/^mirror_files() {/,/sha256sum) >"\$mirror_sums"$/p' "$ROOT/builder/build-iso.sh")
 [[ -n $sums_block ]] || fail "the builder no longer checksums the shipped mirror"
 shipped_mirror=$fixture/shipped-mirror
-mkdir -p "$shipped_mirror" "$fixture/sums-cache/airootfs/usr/share/nomarchy-iso"
-for file in nomarchy-keyring-20261201-1-any.pkg.tar.zst{,.sig} linux-firmware-1-1-any.pkg.tar.zst{,.sig} \
-  nomarchy-local-1-1-any.pkg.tar.zst offline.db.tar.gz; do
+mkdir -p "$shipped_mirror" "$fixture/sums-cache/airootfs/usr/share/dolerite-iso"
+for file in dolerite-keyring-20261201-1-any.pkg.tar.zst{,.sig} linux-firmware-1-1-any.pkg.tar.zst{,.sig} \
+  dolerite-local-1-1-any.pkg.tar.zst offline.db.tar.gz; do
   echo "$file" >"$shipped_mirror/$file"
 done
-printf '%s\n' nomarchy-keyring-20261201-1-any.pkg.tar.zst linux-firmware-1-1-any.pkg.tar.zst \
-  nomarchy-local-1-1-any.pkg.tar.zst >"$fixture/shipped.list"
+printf '%s\n' dolerite-keyring-20261201-1-any.pkg.tar.zst linux-firmware-1-1-any.pkg.tar.zst \
+  dolerite-local-1-1-any.pkg.tar.zst >"$fixture/shipped.list"
 (
   offline_mirror_dir=$shipped_mirror shipped_list=$fixture/shipped.list build_cache_dir=$fixture/sums-cache
   eval "$sums_block"
 ) || fail "the builder's mirror checksum list did not run"
-shipped_sums=$fixture/sums-cache/airootfs/usr/share/nomarchy-iso/offline-mirror.sha256
+shipped_sums=$fixture/sums-cache/airootfs/usr/share/dolerite-iso/offline-mirror.sha256
 (cd "$shipped_mirror" && sha256sum --check --strict --quiet "$shipped_sums") \
   || fail "an intact shipped mirror fails its own checksums"
-echo damaged >>"$shipped_mirror/nomarchy-keyring-20261201-1-any.pkg.tar.zst.sig"
+echo damaged >>"$shipped_mirror/dolerite-keyring-20261201-1-any.pkg.tar.zst.sig"
 (cd "$shipped_mirror" && sha256sum --check --strict --quiet "$shipped_sums") >/dev/null 2>&1 \
   && fail "a damaged package signature passes the boot-time mirror check"
 

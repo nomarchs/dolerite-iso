@@ -19,7 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "configs/airootfs/usr/share/nomarchy-iso"))
+sys.path.insert(0, str(ROOT / "configs/airootfs/usr/share/dolerite-iso"))
 sys.modules.setdefault(
     "orchestrator.archinstall_adapter",
     types.ModuleType("orchestrator.archinstall_adapter"),
@@ -29,8 +29,8 @@ from orchestrator.uki_cmdline import PLACEHOLDER, embed_cmdline  # noqa: E402
 
 SECTION = 0x400  # where the synthesised image's .cmdline starts
 ROOM = 1800
-REAL = ("cryptdevice=UUID=8a7c:nomarchy_root root=/dev/mapper/nomarchy_root rw  quiet splash\n"
-        "rd.luks.name=8a7c=nomarchy_root")
+REAL = ("cryptdevice=UUID=8a7c:dolerite_root root=/dev/mapper/dolerite_root rw  quiet splash\n"
+        "rd.luks.name=8a7c=dolerite_root")
 
 
 def uki(cmdline: bytes) -> bytes:
@@ -115,15 +115,15 @@ class EmbedBeforeTheHashTest(unittest.TestCase):
         target = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for path, text in {
             "usr/bin/limine-update": "",
-            "etc/default/limine": f'ESP_PATH="/boot"\nCUSTOM_UKI_NAME="nomarchy"\nKERNEL_CMDLINE[default]+="{self.CMDLINE}"\n',
+            "etc/default/limine": f'ESP_PATH="/boot"\nCUSTOM_UKI_NAME="dolerite"\nKERNEL_CMDLINE[default]+="{self.CMDLINE}"\n',
             "etc/snapper/configs/root": "",
-            "boot/limine.conf": "/+Nomarchy\n",
-            "var/lib/nomarchy-iso/prebuilt-uki.kernel": "linux-omarchy\n",
+            "boot/limine.conf": "/+Dolerite\n",
+            "var/lib/dolerite-iso/prebuilt-uki.kernel": "linux-omarchy\n",
         }.items():
             (target / path).parent.mkdir(parents=True, exist_ok=True)
             (target / path).write_text(text)
-        (target / "var/lib/nomarchy-iso/prebuilt-uki.efi").write_bytes(with_room())
-        esp_uki = target / "boot/EFI/Linux/nomarchy_linux-omarchy.efi"
+        (target / "var/lib/dolerite-iso/prebuilt-uki.efi").write_bytes(with_room())
+        esp_uki = target / "boot/EFI/Linux/dolerite_linux-omarchy.efi"
 
         hashed = []
 
@@ -153,12 +153,12 @@ class PrebuiltUkiNameTest(unittest.TestCase):
             "usr/bin/limine-update": "",
             "etc/default/limine": 'ESP_PATH="/boot"\nCUSTOM_UKI_NAME="custom"\nKERNEL_CMDLINE[default]+="root=UUID=x rw"\n',
             "etc/snapper/configs/root": "",
-            "boot/limine.conf": "/+Nomarchy\n",
-            "var/lib/nomarchy-iso/prebuilt-uki.kernel": "linux-omarchy\n",
+            "boot/limine.conf": "/+Dolerite\n",
+            "var/lib/dolerite-iso/prebuilt-uki.kernel": "linux-omarchy\n",
         }.items():
             (target / path).parent.mkdir(parents=True, exist_ok=True)
             (target / path).write_text(text)
-        (target / "var/lib/nomarchy-iso/prebuilt-uki.efi").write_bytes(with_room())
+        (target / "var/lib/dolerite-iso/prebuilt-uki.efi").write_bytes(with_room())
 
         registered = []
 
@@ -175,7 +175,7 @@ class PrebuiltUkiNameTest(unittest.TestCase):
             phases_impl.finalize_limine_boot(ctx)
 
         self.assertTrue((target / "boot/EFI/Linux/custom_linux-omarchy.efi").is_file())
-        self.assertFalse((target / "boot/EFI/Linux/nomarchy_linux-omarchy.efi").exists())
+        self.assertFalse((target / "boot/EFI/Linux/dolerite_linux-omarchy.efi").exists())
         self.assertEqual(registered, ["/boot/EFI/Linux/custom_linux-omarchy.efi"])
 
     def test_without_a_valid_name_the_machine_id_names_it(self):
@@ -183,14 +183,14 @@ class PrebuiltUkiNameTest(unittest.TestCase):
         (target / "etc").mkdir()
         (target / "etc/machine-id").write_text("0123456789abcdef0123456789abcdef\n")
         for config, prefix in [
-            ('CUSTOM_UKI_NAME="nomarchy"\n', "nomarchy"),
+            ('CUSTOM_UKI_NAME="dolerite"\n', "dolerite"),
             ("", "0123456789abcdef0123456789abcdef"),
             ('CUSTOM_UKI_NAME=""\n', "0123456789abcdef0123456789abcdef"),
             # limine-mkinitcpio warns and falls back for anything but a-z0-9.
-            ('CUSTOM_UKI_NAME="My-Nomarchy"\n', "0123456789abcdef0123456789abcdef"),
+            ('CUSTOM_UKI_NAME="My-Dolerite"\n', "0123456789abcdef0123456789abcdef"),
             # Bash drops a trailing comment, quoted value or not.
-            ("CUSTOM_UKI_NAME=nomarchy # custom name\n", "nomarchy"),
-            ('CUSTOM_UKI_NAME="nomarchy" # custom name\n', "nomarchy"),
+            ("CUSTOM_UKI_NAME=dolerite # custom name\n", "dolerite"),
+            ('CUSTOM_UKI_NAME="dolerite" # custom name\n', "dolerite"),
         ]:
             with self.subTest(config=config):
                 self.assertEqual(phases_impl._uki_prefix(target, config), prefix)

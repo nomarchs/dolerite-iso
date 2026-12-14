@@ -1,6 +1,6 @@
 # Upstream
 
-Nomarchy ISO started from a snapshot of the Omarchy ISO builder. The
+Dolerite ISO started from a snapshot of the Omarchy ISO builder. The
 upstream history was not imported.
 
 | | |
@@ -18,5 +18,5 @@ There is no matching tag upstream. This is the last commit before the tag
   infrastructure.
 - `archiso` stays a Git submodule (GPL-3.0) at the same commit as upstream:
   `424e78130db2af6c1ceb55b442d7914b1109ff2b`.
-- Added the Nomarchy copyright line to [LICENSE](LICENSE). The upstream
+- Added the Dolerite copyright line to [LICENSE](LICENSE). The upstream
   copyright notice stays.

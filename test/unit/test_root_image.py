@@ -19,7 +19,7 @@ from pathlib import Path
 from subprocess import CompletedProcess
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "configs/airootfs/usr/share/nomarchy-iso"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "configs/airootfs/usr/share/dolerite-iso"))
 
 sys.modules.setdefault(
     "orchestrator.archinstall_adapter", types.ModuleType("orchestrator.archinstall_adapter")
@@ -106,7 +106,7 @@ class VerifyRootImageLayoutTest(unittest.TestCase):
 
 class VerifyRootImageTest(unittest.TestCase):
     """verify_install_medium delegates to the shared shell helper
-    (nomarchy-wait-root-image-verify): it passes when the helper exits 0 and
+    (dolerite-wait-root-image-verify): it passes when the helper exits 0 and
     fails the install with the helper's message when it does not. The wait,
     the systemd handoff and the corrupt-medium wording live in the helper and
     are covered by test/unit/wait-root-image-verify-test.sh."""
@@ -139,7 +139,7 @@ class VerifyRootImageTest(unittest.TestCase):
     def test_corrupt_medium_raises_with_the_helpers_message(self):
         stderr = ("install medium is corrupt: re-flash it\n"
                   "sha256 mismatch on the root image\n"
-                  "nomarchy-root.img.zst: FAILED")
+                  "dolerite-root.img.zst: FAILED")
         with self.helper_returns(1, stdout="boot medium: /dev/sda1 ...\n", stderr=stderr):
             with self.assertRaises(RuntimeError) as raised:
                 phases_impl.verify_install_medium(self.ctx)
@@ -158,7 +158,7 @@ class VerifyRootImageTest(unittest.TestCase):
         # size-based timeout (here 3 s). The helper's stall check must get to
         # run during that wait, not after the progress mirroring has sat it out.
         with tempfile.TemporaryDirectory() as tmp:
-            stream = Path(tmp) / "nomarchy-root.img.zst"
+            stream = Path(tmp) / "dolerite-root.img.zst"
             stream.write_bytes(b"\0" * 4096)
             began = time.monotonic()
 
@@ -199,7 +199,7 @@ class PublishVerifyProgressTest(unittest.TestCase):
 
     def test_mirrors_hasher_read_position(self):
         with tempfile.TemporaryDirectory() as tmp:
-            stream = (Path(tmp) / "nomarchy-root.img.zst").resolve()
+            stream = (Path(tmp) / "dolerite-root.img.zst").resolve()
             stream.write_bytes(b"\0" * 4096)
             states = iter(["activating", "active"])
 
@@ -227,7 +227,7 @@ class PublishVerifyProgressTest(unittest.TestCase):
         # 2000 + 1024 of 6096 bytes.
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp).resolve()
-            stream = tmp / "nomarchy-root.img.zst"
+            stream = tmp / "dolerite-root.img.zst"
             stream.write_bytes(b"\0" * 4096)
             mirror = tmp / "mirror"
             mirror.mkdir()
@@ -267,7 +267,7 @@ class PublishVerifyProgressTest(unittest.TestCase):
 
     def test_missing_image_is_a_no_op(self):
         with mock.patch.object(phases_impl, "ROOT_IMAGE",
-                               Path("/nonexistent/nomarchy-root.img.zst")), \
+                               Path("/nonexistent/dolerite-root.img.zst")), \
              mock.patch.object(phases_impl, "_verify_unit_property") as show:
             phases_impl._publish_verify_progress(ctx=None)
         show.assert_not_called()
@@ -318,7 +318,7 @@ class VerifyPreMountedRootEmptyTest(unittest.TestCase):
     so a pre-mounted target must be a freshly made filesystem. The stand-in
     for mount fills the top level the check mounts with a layout."""
 
-    DEVICE = "/dev/mapper/nomarchy_root"
+    DEVICE = "/dev/mapper/dolerite_root"
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -414,11 +414,11 @@ class FinishRootImageTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.ctx = types.SimpleNamespace(target=Path(self.tmp.name) / "mnt")
-        self.packages = {"limine", "nomarchy-keyring", "nomarchy"}
+        self.packages = {"limine", "dolerite-keyring", "dolerite"}
         self.calls = []
         for patch in (
             mock.patch.object(phases_impl, "_root_image_required_packages",
-                              return_value=["limine", "nomarchy-keyring", "nomarchy"]),
+                              return_value=["limine", "dolerite-keyring", "dolerite"]),
             mock.patch.object(phases_impl.arch, "target_package_names", create=True,
                               side_effect=lambda target: self.packages),
             mock.patch.object(phases_impl.subprocess, "run",
@@ -432,8 +432,8 @@ class FinishRootImageTest(unittest.TestCase):
         self.assertEqual(self.calls, [["systemd-machine-id-setup", f"--root={self.ctx.target}"]])
 
     def test_missing_required_package_fails_before_anything_else(self):
-        self.packages.discard("nomarchy")
-        with self.assertRaisesRegex(RuntimeError, "lacks required packages: nomarchy"):
+        self.packages.discard("dolerite")
+        with self.assertRaisesRegex(RuntimeError, "lacks required packages: dolerite"):
             phases_impl._finish_root_image(self.ctx)
         self.assertEqual(self.calls, [])
 
@@ -480,18 +480,18 @@ class TargetKeyringUnitTest(unittest.TestCase):
     def test_start_runs_init_then_populate_in_a_waited_unit(self):
         phases_impl._start_target_keyring_init(self.ctx)
 
-        self.assertEqual(self.runs, [["systemctl", "reset-failed", "nomarchy-target-keyring"]])
+        self.assertEqual(self.runs, [["systemctl", "reset-failed", "dolerite-target-keyring"]])
         (cmd, kwargs), = self.popens
         self.assertEqual(
             cmd[:6],
-            ["systemd-run", "--wait", "--pipe", "--collect", "--quiet", "--unit=nomarchy-target-keyring"],
+            ["systemd-run", "--wait", "--pipe", "--collect", "--quiet", "--unit=dolerite-target-keyring"],
         )
         self.assertEqual(cmd[6:8], ["sh", "-c"])
         self.assertEqual(
             cmd[8],
             "pacman-key --gpgdir /mnt/etc/pacman.d/gnupg --init && "
             "pacman-key --gpgdir /mnt/etc/pacman.d/gnupg "
-            "--populate-from /mnt/usr/share/pacman/keyrings --populate archlinux nomarchy",
+            "--populate-from /mnt/usr/share/pacman/keyrings --populate archlinux dolerite",
         )
         self.assertNotIn("arch-chroot", cmd[8])
         self.assertIs(kwargs["stderr"], phases_impl.subprocess.STDOUT)
@@ -515,7 +515,7 @@ class TargetKeyringUnitTest(unittest.TestCase):
         proc = FakeUnitProc(returncode=1, output="killed")
         self.ctx.state["target_keyring_proc"] = proc
         phases_impl.stop_target_keyring_init(self.ctx)
-        self.assertEqual(self.runs, [["systemctl", "stop", "nomarchy-target-keyring"]])
+        self.assertEqual(self.runs, [["systemctl", "stop", "dolerite-target-keyring"]])
         self.assertEqual(proc.joined, 1)
         self.assertNotIn("target_keyring_proc", self.ctx.state)
 
