@@ -6,7 +6,7 @@
 # indexes in: every repository the runtime's pacman.conf templates and hardware
 # scripts name, none of the build-only ones, offline.db left alone, and the
 # build stopped rather than shipping an image without [core], [extra] or
-# the runtime's own repository, [nomarchy].
+# the runtime's own repository, [dolerite].
 
 set -uo pipefail
 
@@ -28,10 +28,10 @@ check() {
 
 fixture() {
   rm -rf "$WORK/root" "$WORK/sync"
-  local runtime="$WORK/root/usr/share/nomarchy"
+  local runtime="$WORK/root/usr/share/dolerite"
   mkdir -p "$runtime/default/pacman/other" "$runtime/install/hardware" \
     "$WORK/root/var/lib/pacman/sync" "$WORK/sync"
-  printf '[options]\nArchitecture = auto\n\n[core]\n[extra]\n[multilib]\n[nomarchy]\n' \
+  printf '[options]\nArchitecture = auto\n\n[core]\n[extra]\n[multilib]\n[dolerite]\n' \
     >"$runtime/default/pacman/pacman-stable.conf"
   # A template naming a repository the build never syncs.
   printf '[options]\n[omarchy]\n[core]\n[extra]\n' >"$runtime/default/pacman/other/pacman-stable.conf"
@@ -46,28 +46,28 @@ fixture() {
 }
 shipped() { (cd "$WORK/root/var/lib/pacman/sync" && ls | tr '\n' ' ' | sed 's/ $//'); }
 
-fixture nomarchy core extra multilib arch-mact2 platform aur
+fixture dolerite core extra multilib arch-mact2 platform aur
 bash "$TOOL" "$WORK/root" "$WORK/sync" >/dev/null
 check "exit status" 0 $?
 check "the runtime's repositories, offline.db kept, build-only ones and one a hardware script adds left behind" \
-  "core.db extra.db multilib.db nomarchy.db offline.db" "$(shipped)"
+  "core.db dolerite.db extra.db multilib.db offline.db" "$(shipped)"
 check "the index keeps its mtime" \
   "$(stat -c %Y "$WORK/sync/core.db")" "$(stat -c %Y "$WORK/root/var/lib/pacman/sync/core.db")"
 
 fixture core extra
 bash "$TOOL" "$WORK/root" "$WORK/sync" >/dev/null 2>&1
-check "no nomarchy.db: the build stops" 1 $?
+check "no dolerite.db: the build stops" 1 $?
 
 fixture omarchy core extra
 bash "$TOOL" "$WORK/root" "$WORK/sync" >/dev/null 2>&1
-check "omarchy.db does not stand in for nomarchy.db: the build stops" 1 $?
+check "omarchy.db does not stand in for dolerite.db: the build stops" 1 $?
 
-fixture nomarchy core
+fixture dolerite core
 bash "$TOOL" "$WORK/root" "$WORK/sync" >/dev/null 2>&1
 check "no extra.db: the build stops" 1 $?
 
-fixture nomarchy core extra
-rm -rf "$WORK/root/usr/share/nomarchy/default/pacman"
+fixture dolerite core extra
+rm -rf "$WORK/root/usr/share/dolerite/default/pacman"
 bash "$TOOL" "$WORK/root" "$WORK/sync" >/dev/null 2>&1
 check "no pacman.conf templates: the build stops" 1 $?
 

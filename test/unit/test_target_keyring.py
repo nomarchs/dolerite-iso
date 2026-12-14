@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "configs/airootfs/usr/share/nomarchy-iso"))
+sys.path.insert(0, str(ROOT / "configs/airootfs/usr/share/dolerite-iso"))
 sys.modules.setdefault(
     "orchestrator.archinstall_adapter",
     types.ModuleType("orchestrator.archinstall_adapter"),
@@ -34,17 +34,17 @@ class TargetKeyringTest(unittest.TestCase):
             phases_impl._start_target_keyring_init(ctx)
         return popen.call_args.args[0][-1]
 
-    def test_arch_and_nomarchy_keys_are_trusted_and_nothing_else(self):
-        self.assertTrue(self.script().endswith(" --populate archlinux nomarchy"), self.script())
+    def test_arch_and_dolerite_keys_are_trusted_and_nothing_else(self):
+        self.assertTrue(self.script().endswith(" --populate archlinux dolerite"), self.script())
 
 
 class KeyringBeforeSystemFinalizerTest(unittest.TestCase):
-    # The keyring unit keeps running while nomarchy-apply-system runs;
+    # The keyring unit keeps running while dolerite-apply-system runs;
     # create_factory_snapshot joins it.
     def test_the_keyring_unit_keeps_running_alongside(self):
         ctx = mock.Mock()
         ctx.defer_provisioning = False
-        ctx.username = "nomarchy"
+        ctx.username = "dolerite"
         ctx.target = Path("/mnt")
         proc = mock.Mock(returncode=0)
         proc.communicate.return_value = ("", None)

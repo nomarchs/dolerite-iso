@@ -6,12 +6,12 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/install/provisioning"
 cat > "$work/install/provisioning/setup-form.sh" <<'FORM'
-NOMARCHY_KEYBOARD_LAYOUTS=$'Chinese (Simplified, Pinyin)|us|pinyin
+DOLERITE_KEYBOARD_LAYOUTS=$'Chinese (Simplified, Pinyin)|us|pinyin
 English (US)|us
 Japanese|jp106|mozc'
 FORM
-export NOMARCHY_PATH="$work"
-eval "$(sed -n '/^select_keyboard() {$/,/^}$/p' "$ROOT/bin/nomarchy-iso-test")"
+export DOLERITE_PATH="$work"
+eval "$(sed -n '/^select_keyboard() {$/,/^}$/p' "$ROOT/bin/dolerite-iso-test")"
 press() { pressed+=("$1"); }
 sleep() { :; }
 

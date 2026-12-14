@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+cd /usr/share/dolerite-iso
+exec python -m orchestrator.luks_calibration "$@"

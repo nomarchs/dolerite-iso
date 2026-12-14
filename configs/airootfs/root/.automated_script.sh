@@ -3,7 +3,7 @@
 # Live ISO entry point on tty1: set up the live VT, run the configurator
 # wizard, then hand off to the Python install orchestrator. Mirrors the
 # stream/env contract from the previously-working installer:
-#   - stdout teed to /var/log/nomarchy-install.log (CSI-stripped) AND to tty
+#   - stdout teed to /var/log/dolerite-install.log (CSI-stripped) AND to tty
 #   - stderr direct to /dev/tty so gum (which draws its TUI on stderr)
 #     renders correctly
 #   - CLICOLOR_FORCE/FORCE_COLOR so gum emits ANSI even with stdout piped
@@ -12,19 +12,19 @@ set -euo pipefail
 
 [[ $(tty) == /dev/tty1 ]] || exit 0
 
-if [[ -f /root/nomarchy_iso_ref ]]; then
-  export NOMARCHY_ISO_REF="$(cat /root/nomarchy_iso_ref)"
+if [[ -f /root/dolerite_iso_ref ]]; then
+  export DOLERITE_ISO_REF="$(cat /root/dolerite_iso_ref)"
 fi
-if [[ -f /usr/share/nomarchy-iso/package-targets ]]; then
+if [[ -f /usr/share/dolerite-iso/package-targets ]]; then
   # shellcheck disable=SC1091
-  source /usr/share/nomarchy-iso/package-targets
-  export NOMARCHY_RUNTIME_PACKAGE NOMARCHY_SETTINGS_PACKAGE NOMARCHY_NVIM_PACKAGE
+  source /usr/share/dolerite-iso/package-targets
+  export DOLERITE_RUNTIME_PACKAGE DOLERITE_SETTINGS_PACKAGE DOLERITE_NVIM_PACKAGE
 fi
-export NOMARCHY_PATH=/usr/share/nomarchy
-export NOMARCHY_INSTALL=$NOMARCHY_PATH/install
-export NOMARCHY_INSTALL_LOG_FILE=/var/log/nomarchy-install.log
-if [[ -f /usr/share/nomarchy-iso/install-debug ]]; then
-  export NOMARCHY_INSTALL_DEBUG=1
+export DOLERITE_PATH=/usr/share/dolerite
+export DOLERITE_INSTALL=$DOLERITE_PATH/install
+export DOLERITE_INSTALL_LOG_FILE=/var/log/dolerite-install.log
+if [[ -f /usr/share/dolerite-iso/install-debug ]]; then
+  export DOLERITE_INSTALL_DEBUG=1
 fi
 
 # gum's key hints ("enter submit") are hardcoded English and add nothing to
@@ -45,18 +45,18 @@ set_tokyo_night_colors() {
 set_tokyo_night_colors
 
 mkdir -p /var/log
-touch "$NOMARCHY_INSTALL_LOG_FILE"
+touch "$DOLERITE_INSTALL_LOG_FILE"
 
 export COLUMNS=$(tput cols)
 export LINES=$(tput lines)
-exec > >(tee >(sed -u 's/\x1b\[[0-9;?]*[A-Za-z]//g' >>"$NOMARCHY_INSTALL_LOG_FILE") 2>/dev/null) 2>/dev/tty
+exec > >(tee >(sed -u 's/\x1b\[[0-9;?]*[A-Za-z]//g' >>"$DOLERITE_INSTALL_LOG_FILE") 2>/dev/null) 2>/dev/tty
 export CLICOLOR_FORCE=1
 export FORCE_COLOR=1
 
-if [[ ${NOMARCHY_INSTALL_DEBUG:-} == "1" ]]; then
-  echo "=== Nomarchy ISO debug build ==="
-  [[ -f /usr/share/nomarchy-iso/build-info ]] && cat /usr/share/nomarchy-iso/build-info
-  pacman -Q nomarchy-settings nomarchy-keyring 2>/dev/null || true
+if [[ ${DOLERITE_INSTALL_DEBUG:-} == "1" ]]; then
+  echo "=== Dolerite ISO debug build ==="
+  [[ -f /usr/share/dolerite-iso/build-info ]] && cat /usr/share/dolerite-iso/build-info
+  pacman -Q dolerite-settings dolerite-keyring 2>/dev/null || true
   echo "================================"
 fi
 
@@ -70,33 +70,33 @@ fi
 #
 # Clean page cache only, so the kernel reclaims it under pressure instead of
 # OOMing, and a budget so small machines never evict what was just warmed.
-# Set NOMARCHY_NO_PREFETCH=1 to A/B the same ISO with this disabled.
+# Set DOLERITE_NO_PREFETCH=1 to A/B the same ISO with this disabled.
 warm_offline_mirror() {
-  local mirror=/var/cache/nomarchy/mirror/offline
+  local mirror=/var/cache/dolerite/mirror/offline
   local budget_kb spent_kb=0 size_kb path
   # The orchestrator's ROOT_IMAGE.
-  local image=/run/archiso/bootmnt/arch/$(uname -m)/nomarchy-root.img.zst
+  local image=/run/archiso/bootmnt/arch/$(uname -m)/dolerite-root.img.zst
 
-  [[ ${NOMARCHY_NO_PREFETCH:-} == 1 ]] && return 0
+  [[ ${DOLERITE_NO_PREFETCH:-} == 1 ]] && return 0
 
   budget_kb=$(($(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo) / 2))
   ((budget_kb > 262144)) || return 0
 
-  # nomarchy-mirror-verify.service and then nomarchy-root-image-verify.service
+  # dolerite-mirror-verify.service and then dolerite-root-image-verify.service
   # (started at boot) read the shipped mirror and the whole image as they hash
   # them, and two readers on one USB stick seek against each other: let both
   # finish first, whatever their verdict. Wait on their start jobs, not on
   # is-active: while the mirror is hashed the image's job is queued behind it
   # (Before=) and that unit still reads inactive. The image's pass is the
   # warm-up for the image too; the read below then keeps it cached.
-  while [[ -n $(systemctl list-jobs --no-legend nomarchy-mirror-verify.service \
-    nomarchy-root-image-verify.service 2>/dev/null) ]]; do
+  while [[ -n $(systemctl list-jobs --no-legend dolerite-mirror-verify.service \
+    dolerite-root-image-verify.service 2>/dev/null) ]]; do
     sleep 1
   done
 
   # The image first, and only when all of it fits: a second read of pages
   # the verify just cached keeps them cached through the install. When it does
-  # not fit, leave the cache alone. nomarchy-image-write writes whatever part
+  # not fit, leave the cache alone. dolerite-image-write writes whatever part
   # of the image is still cached first and reads the rest once; re-reading
   # the head here, or the mirror after it, would only evict the part the
   # verify left behind (on a 4 GB machine, most of what was cached).
@@ -124,11 +124,11 @@ trap 'kill "$warm_pid" 2>/dev/null' EXIT
 
 cd /root
 # Autoinstall: a cidata drive carrying the configurator's own output files
-# stands in for the wizard. nomarchy-cidata-load copies them into /root and
+# stands in for the wizard. dolerite-cidata-load copies them into /root and
 # everything downstream runs the ordinary path against ordinary inputs.
-if /usr/local/bin/nomarchy-cidata-load; then
+if /usr/local/bin/dolerite-cidata-load; then
   echo "Autoinstall configuration found on cidata drive; skipping the configurator."
-  export NOMARCHY_UI_INTERACTIVE=no
+  export DOLERITE_UI_INTERACTIVE=no
 else
   ./configurator
 fi
@@ -139,25 +139,25 @@ fi
 # Parse the flag with jq (the same JSON semantics the orchestrator uses) rather
 # than a line regex, so a reformatted config can't read as a direct install.
 if [[ -f /root/defer-provisioning ]] ||
-  [[ "$(jq -r '.nomarchy_install.defer_provisioning // false' /root/user_configuration.json 2>/dev/null)" == "true" ]]; then
-  export NOMARCHY_UI_DEFER_PROVISIONING=yes
+  [[ "$(jq -r '.dolerite_install.defer_provisioning // false' /root/user_configuration.json 2>/dev/null)" == "true" ]]; then
+  export DOLERITE_UI_DEFER_PROVISIONING=yes
 fi
 
 # The dashboard speaks the language picked in the configurator, or named by an
 # autoinstall configuration.
-NOMARCHY_ISO_LANGUAGE="$(jq -r '.nomarchy_install.language // "en"' /root/user_configuration.json 2>/dev/null || echo en)"
-export NOMARCHY_ISO_LANGUAGE
+DOLERITE_ISO_LANGUAGE="$(jq -r '.dolerite_install.language // "en"' /root/user_configuration.json 2>/dev/null || echo en)"
+export DOLERITE_ISO_LANGUAGE
 
 # The foreground dashboard is now the sole visible install UI owner. It starts
 # the actual installer as a non-interactive child, logs child output, waits for
 # completion, then renders the final installed-time/reboot prompt itself.
-export NOMARCHY_DASHBOARD_TTY="$(tty)"
-rm -f /run/nomarchy-install/state.json
-/usr/local/bin/nomarchy-install-dashboard \
-  "$NOMARCHY_INSTALL_LOG_FILE" \
-  /run/nomarchy-install/state.json \
+export DOLERITE_DASHBOARD_TTY="$(tty)"
+rm -f /run/dolerite-install/state.json
+/usr/local/bin/dolerite-install-dashboard \
+  "$DOLERITE_INSTALL_LOG_FILE" \
+  /run/dolerite-install/state.json \
   -- \
-  /usr/local/bin/nomarchy-iso-install \
+  /usr/local/bin/dolerite-iso-install \
     --config /root/user_configuration.json \
     --creds /root/user_credentials.json \
     --encrypt-file /root/user_encrypt_installation.txt \

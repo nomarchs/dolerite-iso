@@ -29,6 +29,6 @@ base-devel
 git
 limine
 efibootmgr
-nomarchy-keyring
+dolerite-keyring
 lua51
 luarocks
