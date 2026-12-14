@@ -130,7 +130,7 @@ for layout in us uk; do
   ((status == 0)) || fail "the $layout layout was refused: $(cat "$work/out")"
 done
 run kb_layout_typeable de
-((status != 0)) || fail "the de layout was accepted, where the passphrase dolerite types as nomarchz"
+((status != 0)) || fail "the de layout was accepted, though the harness types only the us and uk layouts"
 grep -q "DOLERITE_INTEGRATION_KB_LAYOUT=de" "$work/out" || fail "the refusal does not name the setting: $(cat "$work/out")"
 echo "ok - a layout the harness cannot type is refused"
 
@@ -142,7 +142,7 @@ typed() {
 }
 take type_text
 KB_LAYOUT=uk TYPE_LAYOUT=uk
-[[ $(typed dolerite) == "n o m a r c h y" ]] || fail "the passphrase was typed under uk as $(typed dolerite)"
+[[ $(typed dolerite) == "d o l e r i t e" ]] || fail "the passphrase was typed under uk as $(typed dolerite)"
 [[ $(typed "test@omarchy.org") == "t e s t shift-apostrophe o m a r c h y dot o r g" ]] ||
   fail "the email was typed under uk as $(typed "test@omarchy.org")"
 [[ $(typed "cd ~") == "c d spc shift-backslash" ]] || fail "~ was typed under uk as $(typed "cd ~")"
@@ -278,7 +278,7 @@ echo "ok - the factory first boot is typed into as us after its keyboard step"
 
 take wait_for_ssh answer_luks_prompt type_text
 ENCRYPT=true KB_LAYOUT=uk TYPE_LAYOUT=uk
-ssh_guest() { [[ $(paste -sd' ' "$work/pressed") == *"n o m a r c h y ret"* ]]; }
+ssh_guest() { [[ $(paste -sd' ' "$work/pressed") == *"d o l e r i t e ret"* ]]; }
 for screen in "OMARCHY" "A password is required to access the root volume:"; do
   ocr_screen() { echo "$screen"; }
   : >"$work/pressed"

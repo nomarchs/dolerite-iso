@@ -50,7 +50,7 @@ fixture dolerite core extra multilib arch-mact2 platform aur
 bash "$TOOL" "$WORK/root" "$WORK/sync" >/dev/null
 check "exit status" 0 $?
 check "the runtime's repositories, offline.db kept, build-only ones and one a hardware script adds left behind" \
-  "core.db extra.db multilib.db dolerite.db offline.db" "$(shipped)"
+  "core.db dolerite.db extra.db multilib.db offline.db" "$(shipped)"
 check "the index keeps its mtime" \
   "$(stat -c %Y "$WORK/sync/core.db")" "$(stat -c %Y "$WORK/root/var/lib/pacman/sync/core.db")"
 
