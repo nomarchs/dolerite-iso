@@ -20,3 +20,10 @@ There is no matching tag upstream. This is the last commit before the tag
   `424e78130db2af6c1ceb55b442d7914b1109ff2b`.
 - Added the Dolerite copyright line to [LICENSE](LICENSE). The upstream
   copyright notice stays.
+
+## Earlier name
+
+Until 2026-12-14 the project was called Nomarchy: this repository was
+`nomarchs/nomarchy-iso` and the ISOs were named `nomarchy-<version>.iso` on
+`iso.nomarchy.dev` and `iso2.nomarchy.dev`. Releases up to `v0.1.0rc2` carry
+that name.
