@@ -80,7 +80,6 @@ tips=(
   progress.tip.localSend
   progress.tip.webApps
   progress.tip.terminal
-  progress.tip.media
   progress.tip.ocr
   progress.tip.screenshots
   progress.tip.reminders

@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Ossz meg fájlokat telefonokkal és laptopokkal a LocalSenddel",
   "progress.tip.webApps": "Bármely weboldalból app lesz: Telepítés > Webapp a menüben",
   "progress.tip.terminal": "Super + Return: terminál, Super + Shift + Return: böngésző",
-  "progress.tip.media": "Képek a Pintában, videók a Kdenlive-ban, dokumentumok a LibreOffice-ban",
   "progress.tip.ocr": "A Super + Ctrl + Print OCR-rel szöveget olvas le a képernyőről",
   "progress.tip.screenshots": "A Print képernyőképet készít, az Alt + Print felveszi a képernyőt",
   "progress.tip.reminders": "Emlékeztetőt a Super + Ctrl + R kombinációval állíthatsz be",

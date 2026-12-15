@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Delite datoteke s telefoni in prenosniki prek LocalSend",
   "progress.tip.webApps": "Spletno stran spremenite v aplikacijo: Namesti > Spletna aplikacija",
   "progress.tip.terminal": "Super + Return odpre terminal, Super + Shift + Return brskalnik",
-  "progress.tip.media": "Slike urejajte v Pinta, videe v Kdenlive, dokumente v LibreOffice",
   "progress.tip.ocr": "Super + Ctrl + Print z OCR prebere besedilo z zaslona",
   "progress.tip.screenshots": "Print zajame zaslon, Alt + Print ga posname",
   "progress.tip.reminders": "Opomnik nastavite s Super + Ctrl + R",
