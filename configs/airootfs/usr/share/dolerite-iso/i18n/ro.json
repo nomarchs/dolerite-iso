@@ -65,8 +65,6 @@
   "progress.tip.menu": "Super + Space deschide meniul Dolerite cu aplicații, setări și altele",
   "progress.tip.keybindings": "Super + K arată toate scurtăturile de taste",
   "progress.tip.superKey": "Super este tasta Windows sau Command de pe tastatură",
-  "progress.tip.signPdfs": "Semnează PDF-uri cu Xournal++",
-  "progress.tip.localSend": "Trimite fișiere pe telefoane și laptopuri cu LocalSend",
   "progress.tip.webApps": "Transformă orice site în aplicație cu Instalează > Aplicație web din meniu",
   "progress.tip.terminal": "Super + Return deschide un terminal, Super + Shift + Return browserul",
   "progress.tip.ocr": "Super + Ctrl + Print preia text de pe ecran cu OCR",

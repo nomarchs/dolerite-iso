@@ -65,8 +65,6 @@
   "progress.tip.menu": "Super + Space otvorí menu Dolerite s aplikáciami, nastaveniami a ďalším",
   "progress.tip.keybindings": "Super + K ukáže všetky klávesové skratky",
   "progress.tip.superKey": "Super je kláves Windows alebo Command na vašej klávesnici",
-  "progress.tip.signPdfs": "PDF podpíšete v Xournal++",
-  "progress.tip.localSend": "Zdieľajte súbory s telefónmi a notebookmi cez LocalSend",
   "progress.tip.webApps": "Z ľubovoľného webu urobte aplikáciu: Inštalovať > Webová aplikácia v menu",
   "progress.tip.terminal": "Super + Return otvorí terminál, Super + Shift + Return prehliadač",
   "progress.tip.ocr": "Super + Ctrl + Print skopíruje text z obrazovky pomocou OCR",
