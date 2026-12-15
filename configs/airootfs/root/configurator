@@ -865,7 +865,7 @@ run_partition_execute() {
     disk_step "mounting the package cache" \
       mount -o noatime,compress=zstd,subvol=@pkg "$root_mapper" /mnt/var/cache/pacman/pkg
 
-    disk_step "creating the ESP filesystem on $efi_dev" mkfs.fat -F32 -n DOLERITE_EFI "$efi_dev"
+    disk_step "creating the ESP filesystem on $efi_dev" mkfs.fat -F32 -n EFI "$efi_dev"
     # Typed, not probed: an unrecognised probe walks /proc/filesystems, and on
     # the live ISO squashfs answers first.
     disk_step "mounting the ESP" mount -t vfat "$efi_dev" /mnt"$esp_mount_in_target"
