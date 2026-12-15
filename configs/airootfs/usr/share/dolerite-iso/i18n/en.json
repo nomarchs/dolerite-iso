@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Share files with phones and laptops using LocalSend",
   "progress.tip.webApps": "Turn any website into an app with Install > Web App in the menu",
   "progress.tip.terminal": "Super + Return opens a terminal, Super + Shift + Return the browser",
-  "progress.tip.media": "Edit images with Pinta, videos with Kdenlive, docs with LibreOffice",
   "progress.tip.ocr": "Super + Ctrl + Print grabs text off the screen with OCR",
   "progress.tip.screenshots": "Print takes a screenshot, Alt + Print records the screen",
   "progress.tip.reminders": "Set a reminder with Super + Ctrl + R",

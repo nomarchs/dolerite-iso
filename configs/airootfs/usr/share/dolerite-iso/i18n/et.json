@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Jaga faile telefonide ja sülearvutitega LocalSendiga",
   "progress.tip.webApps": "Tee igast veebilehest rakendus menüüst Paigalda > Veebirakendus",
   "progress.tip.terminal": "Super + Return avab terminali, Super + Shift + Return brauseri",
-  "progress.tip.media": "Pilte muuda Pintas, videoid Kdenlive'is ja dokumente LibreOffice'is",
   "progress.tip.ocr": "Super + Ctrl + Print loeb ekraanilt teksti OCR-iga",
   "progress.tip.screenshots": "Print teeb ekraanipildi, Alt + Print salvestab ekraani",
   "progress.tip.reminders": "Sea meeldetuletus klahvidega Super + Ctrl + R",

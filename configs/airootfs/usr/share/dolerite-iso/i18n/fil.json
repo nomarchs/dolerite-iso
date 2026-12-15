@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Magbahagi ng file sa phone at laptop gamit ang LocalSend",
   "progress.tip.webApps": "Gawing app ang kahit anong website gamit ang I-install > Web App sa menu",
   "progress.tip.terminal": "Super + Return para sa terminal, Super + Shift + Return para sa browser",
-  "progress.tip.media": "Mag-edit ng larawan sa Pinta, video sa Kdenlive, dokumento sa LibreOffice",
   "progress.tip.ocr": "Kinukuha ng Super + Ctrl + Print ang text sa screen gamit ang OCR",
   "progress.tip.screenshots": "Print para sa screenshot, Alt + Print para i-record ang screen",
   "progress.tip.reminders": "Mag-set ng paalala gamit ang Super + Ctrl + R",

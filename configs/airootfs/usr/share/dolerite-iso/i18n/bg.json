@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Споделяй файлове с телефони и лаптопи чрез LocalSend",
   "progress.tip.webApps": "Превърни всеки сайт в приложение с Инсталирай > Уеб приложение в менюто",
   "progress.tip.terminal": "Super + Return отваря терминал, Super + Shift + Return — браузъра",
-  "progress.tip.media": "Снимки с Pinta, видео с Kdenlive, документи с LibreOffice",
   "progress.tip.ocr": "Super + Ctrl + Print разпознава текст от екрана с OCR",
   "progress.tip.screenshots": "Print прави екранна снимка, Alt + Print записва екрана",
   "progress.tip.reminders": "Сложи напомняне със Super + Ctrl + R",

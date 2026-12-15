@@ -69,7 +69,6 @@
   "progress.tip.localSend": "Jaa tiedostoja puhelimiin ja kannettaviin LocalSendillä",
   "progress.tip.webApps": "Tee sivustosta sovellus valikon kohdasta Asenna > Verkkosovellus",
   "progress.tip.terminal": "Super + Return avaa päätteen, Super + Shift + Return selaimen",
-  "progress.tip.media": "Muokkaa kuvia Pintalla, videoita Kdenlivellä, tekstejä LibreOfficella",
   "progress.tip.ocr": "Super + Ctrl + Print poimii tekstiä näytöltä OCR:llä",
   "progress.tip.screenshots": "Print ottaa kuvakaappauksen, Alt + Print tallentaa näytön",
   "progress.tip.reminders": "Aseta muistutus näppäimillä Super + Ctrl + R",
