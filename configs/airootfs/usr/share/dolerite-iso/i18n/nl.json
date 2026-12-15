@@ -65,8 +65,6 @@
   "progress.tip.menu": "Super + Space opent het Dolerite-menu voor apps, instellingen en meer",
   "progress.tip.keybindings": "Super + K toont alle sneltoetsen",
   "progress.tip.superKey": "Super is de Windows- of Command-toets op je toetsenbord",
-  "progress.tip.signPdfs": "Onderteken pdf's met Xournal++",
-  "progress.tip.localSend": "Deel bestanden met telefoons en laptops via LocalSend",
   "progress.tip.webApps": "Maak van elke website een app met Installeren > Webapp in het menu",
   "progress.tip.terminal": "Super + Return opent een terminal, Super + Shift + Return de browser",
   "progress.tip.ocr": "Super + Ctrl + Print haalt tekst van het scherm met OCR",

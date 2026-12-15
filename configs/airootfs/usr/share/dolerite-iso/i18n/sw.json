@@ -65,8 +65,6 @@
   "progress.tip.menu": "Super + Space hufungua menyu ya Dolerite: programu, mipangilio n.k.",
   "progress.tip.keybindings": "Super + K huonyesha njia zote za mkato",
   "progress.tip.superKey": "Super ni kitufe cha Windows au Command kwenye kibodi yako",
-  "progress.tip.signPdfs": "Tumia Xournal++ kutia sahihi PDF",
-  "progress.tip.localSend": "Shiriki faili na simu na laptop kwa LocalSend",
   "progress.tip.webApps": "Geuza tovuti kuwa programu: Sakinisha > Programu ya wavuti",
   "progress.tip.terminal": "Super + Return hufungua terminal, Super + Shift + Return kivinjari",
   "progress.tip.ocr": "Super + Ctrl + Print huchukua maandishi kutoka skrini kwa OCR",
