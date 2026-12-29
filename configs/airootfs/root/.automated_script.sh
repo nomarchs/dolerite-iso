@@ -31,18 +31,19 @@ fi
 # prompts that already say what to do, so every widget leaves them off.
 export GUM_CHOOSE_SHOW_HELP=false GUM_CONFIRM_SHOW_HELP=false GUM_FILTER_SHOW_HELP=false GUM_INPUT_SHOW_HELP=false
 
-# Tokyo Night palette so the live VT matches the installed look.
-set_tokyo_night_colors() {
-  echo -en "\e]P01a1b26"; echo -en "\e]P1f7768e"; echo -en "\e]P29ece6a"
-  echo -en "\e]P3e0af68"; echo -en "\e]P47aa2f7"; echo -en "\e]P5bb9af7"
-  echo -en "\e]P67dcfff"; echo -en "\e]P7a9b1d6"; echo -en "\e]P8414868"
-  echo -en "\e]P9f7768e"; echo -en "\e]PA9ece6a"; echo -en "\e]PBe0af68"
+# Indexed colors for the installer VT: 0 Bedrock, 2 Olivine, 4 unfilled vein,
+# 7 Feldspar. Keep red for errors and bright black for secondary text.
+set_dolerite_colors() {
+  echo -en "\e]P0242628"; echo -en "\e]P1f7768e"; echo -en "\e]P2b3c68b"
+  echo -en "\e]P3e0af68"; echo -en "\e]P4414648"; echo -en "\e]P5bb9af7"
+  echo -en "\e]P67dcfff"; echo -en "\e]P7e5e5dc"; echo -en "\e]P89b9e97"
+  echo -en "\e]P9f7768e"; echo -en "\e]PAb3c68b"; echo -en "\e]PBe0af68"
   echo -en "\e]PC7aa2f7"; echo -en "\e]PDbb9af7"; echo -en "\e]PE7dcfff"
-  echo -en "\e]PFc0caf5"
+  echo -en "\e]PFe5e5dc"
   echo -en "\033[0m"
   clear
 }
-set_tokyo_night_colors
+set_dolerite_colors
 
 mkdir -p /var/log
 touch "$DOLERITE_INSTALL_LOG_FILE"

@@ -44,6 +44,7 @@ if [[ ! -r $PROGRESS_ICON ]]; then
   exit 1
 fi
 source "$PROGRESS_ICON"
+ROCK_MASK_DIR="$(dirname -- "${BASH_SOURCE[0]}")/../../share/dolerite-iso"
 
 # Autoinstall has no one at the keyboard, and every prompt this dashboard owns
 # reads from the TTY, so each would hang forever. Suppress them here rather than
@@ -63,7 +64,7 @@ RED="${CSI}31m"
 
 # The dashboard owns the final reboot prompt now, so keep the gum confirm
 # styling that used to come from install/helpers/presentation.sh.
-export GUM_CONFIRM_PROMPT_FOREGROUND="${GUM_CONFIRM_PROMPT_FOREGROUND:-6}"
+export GUM_CONFIRM_PROMPT_FOREGROUND="${GUM_CONFIRM_PROMPT_FOREGROUND:-7}"
 export GUM_CONFIRM_SELECTED_FOREGROUND="${GUM_CONFIRM_SELECTED_FOREGROUND:-0}"
 export GUM_CONFIRM_SELECTED_BACKGROUND="${GUM_CONFIRM_SELECTED_BACKGROUND:-2}"
 export GUM_CONFIRM_UNSELECTED_FOREGROUND="${GUM_CONFIRM_UNSELECTED_FOREGROUND:-7}"
@@ -160,7 +161,8 @@ LOGO_WIDTH="$(logo_width)"
 LOGO_HEIGHT="$(logo_height)"
 (( LOGO_WIDTH > 0 )) || LOGO_WIDTH=81
 (( LOGO_HEIGHT > 0 )) || LOGO_HEIGHT=1
-CONTENT_WIDTH="$LOGO_WIDTH"
+# Tips and diagnostics have their own line budget, independent of the wordmark.
+CONTENT_WIDTH=81
 LAST_PM=10
 # Wordmark, blank, title, and the three rows gum confirm uses (upstream's +5),
 # plus two rows between title and button: a blank and the medium-removal note
@@ -427,7 +429,7 @@ centered_top_row() {
 }
 
 render_static() {
-  progress_icon_layout "$TTY_PATH" "$CONTENT_WIDTH"
+  progress_icon_layout "$TTY_PATH" "$CONTENT_WIDTH" "$ROCK_MASK_DIR"
   progress_icon_static
 }
 
@@ -478,25 +480,19 @@ install_duration() {
 }
 
 render_finish() {
-  local duration effect_canvas_width title
+  local duration title
   duration="$(install_duration || true)"
   if [[ -n $duration ]]; then
     title="$(t finish.titleWithTime "$duration")"
   else
     title="$(t finish.title)"
   fi
-  # ttfx centers its text two columns right of plain centering. A canvas two
-  # columns narrower aligns the animation with the title and fallback logo.
-  effect_canvas_width="$(term_cols)"
-  (( effect_canvas_width > 2 )) && effect_canvas_width=$((effect_canvas_width - 2))
-
-  # Set before anything that can fail, so reboot_prompt still lands on the
-  # button row even if the logo or the effect below never renders.
   FINISH_TOP_ROW="$(centered_top_row "$FINISH_HEIGHT")"
 
   {
-    # Leave the wordmark area blank: laseretch reveals it for the first time.
-    printf '%s%s%s%d;1H' "$HIDE_CURSOR" "$CLEAR" "$CSI" "$((FINISH_TOP_ROW + LOGO_HEIGHT + 1))"
+    printf '%s%s%s%d;1H' "$HIDE_CURSOR" "$CLEAR" "$CSI" "$FINISH_TOP_ROW"
+    render_logo
+    blank_line
     center "$title" "$CONTENT_WIDTH"
     blank_line
     # Above the button, not below: gum clears everything under its view on
@@ -512,30 +508,6 @@ render_finish() {
     fi
   } >"$TTY_PATH"
 
-  if [[ -f $LOGO_PATH ]]; then
-    # Reuse mode restores a saved cursor before moving up over its input. Save
-    # this anchor so the effect occupies the reserved wordmark rows.
-    printf '%s%d;1H\0337' "$CSI" "$((FINISH_TOP_ROW + LOGO_HEIGHT))" >"$TTY_PATH"
-    # Laseretch runs ~4s at 260fps, so the 8s cap is a stuck-process guard rather
-    # than a trim. --xterm-colors keeps the whole effect in the 256-index palette
-    # the way the greeter does, since the console reduces indexed codes well and
-    # truecolor ones badly. It settles on indexed 2, the Tokyo Night green used
-    # throughout the installer. The laser and sparks keep their own hot palette.
-    timeout 8s ttfx -i "$LOGO_PATH" \
-      --canvas-width "$effect_canvas_width" \
-      --anchor-text c \
-      --frame-rate 260 \
-      --reuse-canvas \
-      --xterm-colors \
-      laseretch \
-      --final-gradient-stops 2 \
-      >"$TTY_PATH" 2>/dev/null || {
-        dashboard_log "logo effect skipped (ttfx exited $?)"
-        { printf '%s%d;1H' "$CSI" "$FINISH_TOP_ROW"; render_logo; } >"$TTY_PATH"
-      }
-  else
-    { printf '%s%d;1H' "$CSI" "$FINISH_TOP_ROW"; render_logo; } >"$TTY_PATH"
-  fi
   printf '%s%s%d;1H' "$SHOW_CURSOR" "$CSI" "$((FINISH_TOP_ROW + LOGO_HEIGHT + 5))" >"$TTY_PATH"
 }
 
@@ -578,11 +550,8 @@ release_target() {
 
 warm_reboot_path() {
   local binary path dep
-  # Everything the post-note window still execs: the note goes up inside
-  # render_finish, so the logo effect (up to 8s of it), the timeout in front
-  # of it, the stty that sizes the prompt, and the button gum paints are all
-  # still ahead of the moment the user is invited to pull the stick.
-  for binary in systemctl ttfx gum timeout stty; do
+  # Pre-fault the remaining reboot prompt and systemctl dependencies.
+  for binary in systemctl gum stty; do
     path=$(command -v "$binary" 2>/dev/null) || continue
     cat "$path" >/dev/null 2>&1 || true
     while IFS= read -r dep; do
@@ -590,17 +559,8 @@ warm_reboot_path() {
     done < <(ldd "$path" 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^\//) print $i }')
   done
 
-  # cat+ldd alone still leaves ~1.4 MiB of exec-time reads ldd cannot list
-  # (loader path, locale, runtime data) — measured on a dropped cache in the
-  # live VM: timeout+ttfx 880 KiB, stty 320 KiB, gum 188 KiB, each a
-  # one-time fault. Dry-running the real commands takes those reads now,
-  # while the medium is still welcome. ttfx --version rather than a hidden
-  # effect run: measured to cover the effect's read set to within ~12 KiB,
-  # and it returns in milliseconds instead of burning a capped second.
-  # systemctl needs no dry run: cat+ldd covers the reboot-shaped invocation
-  # (verified via is-system-running: zero reads).
+  # Exercise the remaining programs while the medium is still available.
   cat "$LOGO_PATH" >/dev/null 2>&1 || true
-  ttfx --version >/dev/null 2>&1 || true
   stty size <"$TTY_PATH" >/dev/null 2>&1 || true
   gum --version >/dev/null 2>&1 || true
 }
@@ -747,6 +707,10 @@ render_media_diagnosis() {
 
 render_failure() {
   local status="$1" state_summary="${2:-}" media_diagnosis="${3:-}" line
+  local cols
+  cols=$(term_cols)
+  local CONTENT_WIDTH=$CONTENT_WIDTH
+  if (( cols > 0 && cols < CONTENT_WIDTH )); then CONTENT_WIDTH=$cols; fi
   printf '%s%s' "$SHOW_CURSOR" "$CLEAR"
   blank_line
   render_logo
@@ -793,6 +757,7 @@ failure_menu() {
       "$(t failure.powerOff)"$'\t'poweroff
     )
     choice=$(gum choose \
+      --cursor.foreground 2 --selected.foreground 2 --header.foreground 7 \
       --height "${#choices[@]}" \
       --label-delimiter $'\t' \
       --header "$(t failure.menu)" \
