@@ -44,7 +44,6 @@ if [[ ! -r $PROGRESS_ICON ]]; then
   exit 1
 fi
 source "$PROGRESS_ICON"
-ROCK_MASK_DIR="$(dirname -- "${BASH_SOURCE[0]}")/../../share/dolerite-iso"
 
 # Autoinstall has no one at the keyboard, and every prompt this dashboard owns
 # reads from the TTY, so each would hang forever. Suppress them here rather than
@@ -429,7 +428,7 @@ centered_top_row() {
 }
 
 render_static() {
-  progress_icon_layout "$TTY_PATH" "$CONTENT_WIDTH" "$ROCK_MASK_DIR"
+  progress_icon_layout "$TTY_PATH" "$CONTENT_WIDTH"
   progress_icon_static
 }
 

@@ -202,7 +202,7 @@ else
   # actionable error below.
   bsdtar -xf "$dolerite_pkg" -C /tmp/dolerite-pkglists usr/share/dolerite/install/provisioning/setup-form.sh 2>/dev/null || true
   setup_form=/tmp/dolerite-pkglists/usr/share/dolerite/install/provisioning/setup-form.sh
-  bsdtar -xf "$dolerite_pkg" -C /tmp/dolerite-pkglists usr/share/dolerite/install/provisioning/progress-icon.sh 2>/dev/null || true
+  bsdtar -xf "$dolerite_pkg" -C /tmp/dolerite-pkglists usr/share/dolerite/install/provisioning/{progress-icon.sh,rock-45.mask,rock-60.mask} 2>/dev/null || true
   progress_icon=/tmp/dolerite-pkglists/usr/share/dolerite/install/provisioning/progress-icon.sh
   bsdtar -xf "$dolerite_pkg" -C /tmp/dolerite-pkglists usr/share/dolerite/install/user/mise-work.sh 2>/dev/null || true
   mise_work=/tmp/dolerite-pkglists/usr/share/dolerite/install/user/mise-work.sh
@@ -248,7 +248,7 @@ if [[ ! -f $progress_icon ]]; then
   echo "       $remedy" >&2
   exit 1
 fi
-cp "$progress_icon" "$build_cache_dir/airootfs/usr/share/dolerite-iso/progress-icon.sh"
+cp "$progress_icon" "${progress_icon%/*}"/rock-{45,60}.mask "$build_cache_dir/airootfs/usr/share/dolerite-iso/"
 
 # Dolerite installs Node lazily through mise since omacom/omarchy#15876. A
 # runtime from before it unpacks a bundled Node tarball during setup and stops

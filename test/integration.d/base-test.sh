@@ -437,9 +437,9 @@ ssh_sudo() {
 # volume"; systemd-cryptsetup (the pre-built UKI's initramfs) asks "Please
 # enter passphrase for disk root". An initramfs mkinitcpio builds on the
 # machine (on BIOS, or for a layout the pre-built UKI lacks) asks with
-# Plymouth's lock field under the logo: OCR reads the logo ("OMARCHY",
-# "OMARCHS" at this size, "0MMARCHY" with tesseract 5.5) and nothing else:
-# one short word around "arch". Once an encrypted run has
+# Plymouth's lock field under the Dolerite wordmark. OCR reads "colerite"
+# with "e ]" or "el ]" for the field, or no text at all. Older VM images
+# show the previous wordmark containing "arch". Once an encrypted run has
 # shown nothing but the logo for two samples in a row, nothing but that
 # prompt is listening to the keyboard, so type the passphrase blind. The
 # installer's dashboard always carries more text ("Installing Dolerite",
@@ -453,7 +453,7 @@ answer_luks_prompt() {
 
   if grep -qiE "password is required|enter passphrase|unlocking" <<<"$text"; then
     capture_console "success-$shot"
-  elif [[ ${screen_words,,} =~ ^([a-z]{0,3}arch[a-z]{0,3})?$ ]]; then
+  elif [[ ${screen_words,,} =~ ^([dc]olerite(el?)?|[a-z]{0,3}arch[a-z]{0,3})?$ ]]; then
     ((++logo_samples >= 2)) || return 1
     capture_console "success-$shot-blind"
     logo_samples=0

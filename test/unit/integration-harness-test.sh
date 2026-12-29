@@ -92,7 +92,7 @@ take wait_for_unattended_install answer_luks_prompt
 ENCRYPT=true
 INSTALL_TIMEOUT=600
 ssh_guest() { false; }
-ocr_screen() { echo "OMARCHY"; } # the logo and nothing else, for ever
+ocr_screen() { printf 'colerite\ne ]\n'; } # wordmark and empty lock field, sample after sample
 
 echo 0 >"$work/slept"
 : >"$work/pressed"
@@ -279,7 +279,7 @@ echo "ok - the factory first boot is typed into as us after its keyboard step"
 take wait_for_ssh answer_luks_prompt type_text
 ENCRYPT=true KB_LAYOUT=uk TYPE_LAYOUT=uk
 ssh_guest() { [[ $(paste -sd' ' "$work/pressed") == *"d o l e r i t e ret"* ]]; }
-for screen in "OMARCHY" "A password is required to access the root volume:"; do
+for screen in $'colerite\ne ]' $'colerite\nel ]' "dolerite" "" "A password is required to access the root volume:"; do
   ocr_screen() { echo "$screen"; }
   : >"$work/pressed"
   run wait_for_ssh 300
