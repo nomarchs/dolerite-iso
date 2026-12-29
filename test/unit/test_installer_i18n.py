@@ -80,7 +80,7 @@ class CatalogTest(unittest.TestCase):
                         self.assertNotIn(",", text, "the summary is a comma-separated gum table")
 
     def test_tips_fit_the_progress_screen_without_truncation(self):
-        # The dashboard cuts the tip line at the logo's 81 columns.
+        # Each translated tip must fit within 81 columns, regardless of the logo width.
         for code, catalog in self.catalogs.items():
             line = catalog.get("progress.tipLine", self.english["progress.tipLine"])
             for key, tip in catalog.items():

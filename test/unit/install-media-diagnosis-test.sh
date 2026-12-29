@@ -260,17 +260,16 @@ chmod +x "$stubs/dolerite-install-diagnose-media"
 state_file="$work/state.json"
 screen="$work/screen"
 
-# A ten-line logo, the height of the real one. Without it the dashboard falls
+# A ten-line logo to stress the height budget. Without it the dashboard falls
 # back to a single centred word and the screen can never be tall enough to
 # overflow, which is exactly the case worth testing.
 dolerite_share="$work/share"
 mkdir -p "$dolerite_share"
-# 81 columns wide, like the real logo: the dashboard takes its content width
-# from the logo, and a narrow one would truncate every line under test.
+# Keep the logo narrower than the diagnostic text: it must not truncate it.
 {
-  printf 'LOGO TOP ROW%*s\n' 69 ''
-  for n in 2 3 4 5 6 7 8 9; do printf 'logo row %s%*s\n' "$n" 71 ''; done
-  printf 'logo bottom row%*s\n' 66 ''
+  printf 'LOGO TOP ROW%*s\n' 51 ''
+  for n in 2 3 4 5 6 7 8 9; do printf 'logo row %s%*s\n' "$n" 53 ''; done
+  printf 'logo bottom row%*s\n' 48 ''
 } >"$dolerite_share/logo.txt"
 
 run_dashboard() {
@@ -382,7 +381,7 @@ without_diagnosis=$(tail_filler_rows)
     "with: $with_diagnosis, without: $without_diagnosis"
 pass "the log tail gives up rows to the diagnosis so the screen still fits"
 
-# The screen is only as wide as the logo and the dashboard truncates to it with
+# The dashboard limits diagnostic text to 81 columns and truncates it with
 # an ellipsis. Every sentence has to survive that, whatever the package is
 # called, or the advice arrives with its second half cut off.
 long_package="linux-firmware-nvidia-tegra-20250917.0e800e46-1-any.pkg.tar.zst"
