@@ -743,10 +743,6 @@ render_media_diagnosis() {
 
 render_failure() {
   local status="$1" state_summary="${2:-}" media_diagnosis="${3:-}" line
-  local cols
-  cols=$(term_cols)
-  local CONTENT_WIDTH=$CONTENT_WIDTH
-  if (( cols > 0 && cols < CONTENT_WIDTH )); then CONTENT_WIDTH=$cols; fi
   printf '%s%s' "$SHOW_CURSOR" "$CLEAR"
   blank_line
   render_logo
