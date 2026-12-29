@@ -479,20 +479,26 @@ install_duration() {
 }
 
 render_finish() {
-  local duration title
+  local duration effect_canvas_width title
   duration="$(install_duration || true)"
   if [[ -n $duration ]]; then
     title="$(t finish.titleWithTime "$duration")"
   else
     title="$(t finish.title)"
   fi
+  # ttfx centers its text two columns right of plain centering. A canvas two
+  # columns narrower aligns the animation with the title and fallback logo.
+  effect_canvas_width="$(term_cols)"
+  (( effect_canvas_width > 2 )) && effect_canvas_width=$((effect_canvas_width - 2))
+
+  # Set before anything that can fail, so reboot_prompt still lands on the
+  # button row even if the logo or the effect below never renders.
   FINISH_TOP_ROW="$(centered_top_row "$FINISH_HEIGHT")"
 
   {
-    printf '%s%s%s%d;1H' "$HIDE_CURSOR" "$CLEAR" "$CSI" "$FINISH_TOP_ROW"
-    render_logo
-    blank_line
-    center "$title" "$CONTENT_WIDTH"
+    # Reserve the wordmark rows above the title for the highlight.
+    printf '%s%s%s%d;1H' "$HIDE_CURSOR" "$CLEAR" "$CSI" "$((FINISH_TOP_ROW + LOGO_HEIGHT + 1))"
+    center "$title" "$LOGO_WIDTH"
     blank_line
     # Above the button, not below: gum clears everything under its view on
     # each repaint, so a line below the prompt would be erased. True because
@@ -501,12 +507,31 @@ render_finish() {
     # actually happened, so a failed one withdraws the offer instead of
     # printing a promise the machine is not keeping.
     if [[ $TARGET_RELEASED == yes ]]; then
-      center "${DIM}You can now remove the install medium${RESET}" "$CONTENT_WIDTH"
+      center "${DIM}You can now remove the install medium${RESET}" "$LOGO_WIDTH"
     else
-      center "${DIM}Leave the install medium in until the reboot completes${RESET}" "$CONTENT_WIDTH"
+      center "${DIM}Leave the install medium in until the reboot completes${RESET}" "$LOGO_WIDTH"
     fi
   } >"$TTY_PATH"
 
+  if [[ -f $LOGO_PATH ]]; then
+    # Reuse mode restores a saved cursor before moving up over its input. Save
+    # this anchor so the effect occupies the reserved wordmark rows.
+    printf '%s%d;1H\0337' "$CSI" "$((FINISH_TOP_ROW + LOGO_HEIGHT))" >"$TTY_PATH"
+    # Use the preview's default speed and the live console's olive palette entry.
+    timeout 8s ttfx -i "$LOGO_PATH" \
+      --canvas-width "$effect_canvas_width" \
+      --anchor-text c \
+      --reuse-canvas \
+      --xterm-colors \
+      highlight \
+      --final-gradient-stops 2 \
+      >"$TTY_PATH" 2>/dev/null || {
+        dashboard_log "logo effect skipped (ttfx exited $?)"
+        { printf '%s%d;1H' "$CSI" "$FINISH_TOP_ROW"; render_logo; } >"$TTY_PATH"
+      }
+  else
+    { printf '%s%d;1H' "$CSI" "$FINISH_TOP_ROW"; render_logo; } >"$TTY_PATH"
+  fi
   printf '%s%s%d;1H' "$SHOW_CURSOR" "$CSI" "$((FINISH_TOP_ROW + LOGO_HEIGHT + 5))" >"$TTY_PATH"
 }
 
@@ -549,8 +574,11 @@ release_target() {
 
 warm_reboot_path() {
   local binary path dep
-  # Pre-fault the remaining reboot prompt and systemctl dependencies.
-  for binary in systemctl gum stty; do
+  # Everything the post-note window still execs: the note goes up inside
+  # render_finish, so the logo effect (up to 8s of it), the timeout in front
+  # of it, the stty that sizes the prompt, and the button gum paints are all
+  # still ahead of the moment the user is invited to pull the stick.
+  for binary in systemctl ttfx gum timeout stty; do
     path=$(command -v "$binary" 2>/dev/null) || continue
     cat "$path" >/dev/null 2>&1 || true
     while IFS= read -r dep; do
@@ -558,8 +586,17 @@ warm_reboot_path() {
     done < <(ldd "$path" 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^\//) print $i }')
   done
 
-  # Exercise the remaining programs while the medium is still available.
+  # cat+ldd alone still leaves ~1.4 MiB of exec-time reads ldd cannot list
+  # (loader path, locale, runtime data) — measured on a dropped cache in the
+  # live VM: timeout+ttfx 880 KiB, stty 320 KiB, gum 188 KiB, each a
+  # one-time fault. Dry-running the real commands takes those reads now,
+  # while the medium is still welcome. ttfx --version rather than a hidden
+  # effect run: measured to cover the effect's read set to within ~12 KiB,
+  # and it returns in milliseconds instead of burning a capped second.
+  # systemctl needs no dry run: cat+ldd covers the reboot-shaped invocation
+  # (verified via is-system-running: zero reads).
   cat "$LOGO_PATH" >/dev/null 2>&1 || true
+  ttfx --version >/dev/null 2>&1 || true
   stty size <"$TTY_PATH" >/dev/null 2>&1 || true
   gum --version >/dev/null 2>&1 || true
 }
